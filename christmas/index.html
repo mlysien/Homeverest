@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1f1a">
+<title>Świąteczna Misja</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Nunito:wght@400;600;800&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<style>
+:root {
+  --bg: #0b1f1a;
+  --bg-2: #12312a;
+  --card: #fffaf0;
+  --ink: #1f2a26;
+  --muted: #5f6b66;
+  --red: #c0392b;
+  --red-dark: #962d22;
+  --gold: #e9b949;
+  --gold-soft: #f6e2a8;
+  --green: #1e6b4f;
+  --ok: #1e8a5a;
+  --sea: #1b8fb5;
+  --sun: #ffb547;
+  --radius: 20px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+body {
+  font-family: "Nunito", system-ui, sans-serif;
+  color: var(--ink);
+  background: radial-gradient(120% 80% at 50% 0%, var(--bg-2) 0%, var(--bg) 60%) fixed, var(--bg);
+  min-height: 100dvh;
+  overflow-x: hidden;
+}
+[hidden] { display: none !important; }
+#snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+
+main {
+  position: relative; z-index: 1;
+  min-height: 100dvh;
+  display: flex; align-items: center; justify-content: center;
+  padding: max(24px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+}
+.scene { width: 100%; max-width: 440px; display: none; animation: rise .6s cubic-bezier(.2,.8,.2,1); }
+.scene.active { display: block; }
+@keyframes rise { from { opacity: 0; transform: translateY(24px) scale(.98); } to { opacity: 1; transform: none; } }
+
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 28px 22px;
+  box-shadow: 0 20px 50px rgba(0,0,0,.45), inset 0 0 0 2px rgba(233,185,73,.35);
+  position: relative;
+}
+.card::before {
+  content: ""; position: absolute; inset: 8px; border-radius: calc(var(--radius) - 8px);
+  border: 1.5px dashed rgba(192,57,43,.25); pointer-events: none;
+}
+.step { font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--red); text-align: center; margin-bottom: 8px; }
+h1, h2 { font-family: "Playfair Display", Georgia, serif; text-align: center; line-height: 1.15; }
+h1 { font-size: clamp(30px, 9vw, 40px); font-weight: 800; color: var(--green); margin-bottom: 14px; }
+h2 { font-size: clamp(22px, 6.5vw, 28px); font-weight: 600; margin-bottom: 14px; }
+p { font-size: 17px; line-height: 1.55; text-align: center; color: var(--ink); }
+p + p { margin-top: 10px; }
+.muted { color: var(--muted); font-size: 15px; }
+.emoji-big { font-size: 56px; text-align: center; display: block; margin-bottom: 6px; animation: bob 3s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(-6px) rotate(-4deg); } }
+
+.btn {
+  display: block; width: 100%; margin-top: 22px;
+  font: 800 18px "Nunito", sans-serif; color: #fff;
+  background: linear-gradient(180deg, var(--red) 0%, var(--red-dark) 100%);
+  border: 0; border-radius: 999px; padding: 16px 20px; min-height: 54px;
+  box-shadow: 0 6px 0 #6e1f17, 0 10px 20px rgba(150,45,34,.35);
+  cursor: pointer; transition: transform .1s, box-shadow .1s;
+}
+.btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #6e1f17, 0 4px 10px rgba(150,45,34,.35); }
+.btn.ghost { background: transparent; color: var(--green); box-shadow: none; border: 2px solid rgba(30,107,79,.3); font-size: 15px; min-height: 46px; padding: 10px 16px; margin-top: 12px; }
+.btn.ghost:active { transform: none; background: rgba(30,107,79,.06); }
+
+/* Quiz */
+.progress { display: flex; gap: 6px; justify-content: center; margin-bottom: 18px; }
+.progress span { width: 28px; height: 6px; border-radius: 3px; background: #e7dfcf; transition: background .3s; }
+.progress span.done { background: var(--gold); }
+.progress span.now { background: var(--red); }
+.answers { display: grid; gap: 10px; margin-top: 18px; }
+.answer {
+  font: 600 17px "Nunito", sans-serif; text-align: left; color: var(--ink);
+  background: #fff; border: 2px solid #eadfca; border-radius: 14px;
+  padding: 14px 16px; min-height: 54px; cursor: pointer; transition: border-color .2s, background .2s, transform .1s;
+}
+.answer:active { transform: scale(.98); }
+.answer.wrong { border-color: var(--red); background: #fdecea; animation: shake .4s; }
+.answer.right { border-color: var(--ok); background: #e6f6ee; }
+@keyframes shake { 20%,60% { transform: translateX(-6px); } 40%,80% { transform: translateX(6px); } }
+.feedback { min-height: 26px; margin-top: 14px; font-weight: 700; text-align: center; font-size: 16px; }
+.feedback.bad { color: var(--red); }
+.feedback.good { color: var(--ok); }
+
+/* Kreator: pikselowa animacja */
+#workshop { display: block; width: 100%; height: auto; image-rendering: pixelated; border-radius: 12px; background: #3b2a4a; }
+.anim-caption { font-family: "Pixelify Sans", "Nunito", sans-serif; font-weight: 700; font-size: 18px; min-height: 52px; margin-top: 14px; display: flex; align-items: center; justify-content: center; }
+#anim-bar i { transition: width .2s linear; }
+
+/* Drukowanie / prawdziwy bilet */
+.print-bar { height: 10px; border-radius: 5px; background: #eadfca; overflow: hidden; margin: 20px 0 6px; }
+.print-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--gold), var(--red)); border-radius: 5px; }
+.print-bar.run i { animation: fill 2.8s ease-in-out forwards; }
+@keyframes fill { to { width: 100%; } }
+.steps { list-style: none; counter-reset: k; margin-top: 18px; display: grid; gap: 10px; }
+.steps li { counter-increment: k; position: relative; background: #fff; border: 2px solid #eadfca; border-radius: 14px; padding: 14px 14px 14px 54px; font-weight: 700; font-size: 17px; line-height: 1.4; opacity: 0; animation: rise .5s forwards; }
+.steps li::before { content: counter(k); position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 28px; height: 28px; border-radius: 50%; background: var(--red); color: #fff; font-weight: 800; display: grid; place-items: center; font-size: 15px; }
+.steps li:nth-child(2) { animation-delay: .5s; } .steps li:nth-child(3) { animation-delay: 1s; } .steps li:nth-child(4) { animation-delay: 1.5s; } .steps li:nth-child(5) { animation-delay: 2s; }
+
+/* Finał */
+.sign { text-align: center; color: var(--gold-soft); margin-top: 18px; font-family: "Playfair Display", serif; font-style: italic; font-size: 18px; }
+
+#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
+.reset { position: fixed; bottom: 6px; right: 8px; z-index: 2; color: rgba(255,255,255,.12); font-size: 11px; background: none; border: 0; padding: 8px; }
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<canvas id="confetti"></canvas>
+
+<main>
+  <!-- SCENA 1: Powitanie -->
+  <section class="scene" id="s-intro">
+    <div class="card">
+      <span class="emoji-big">😄</span>
+      <div class="step">Niespodzianka!</div>
+      <h1>Mam Cię!</h1>
+      <p>Z tym kursem AI dla analityków to był żart. Żadnych szkoleń, żadnych testów kompetencji. 😉</p>
+      <p>Przygotowałem dla Ciebie specjalny kreator prezentów 🎁 Odpowiedz na kilka pytań, a on sam dobierze prezent idealny dla Ciebie.</p>
+      <p class="muted">Gotowa?</p>
+      <button class="btn" data-go="quiz">Zaczynamy! 🎄</button>
+    </div>
+  </section>
+
+  <!-- SCENA 2: Quiz -->
+  <section class="scene" id="s-quiz">
+    <div class="card">
+      <div class="step">Kreator prezentu</div>
+      <div class="progress" id="quiz-progress"></div>
+      <h2 id="quiz-q"></h2>
+      <div class="answers" id="quiz-answers"></div>
+      <div class="feedback" id="quiz-feedback" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- KREATOR PREZENTU -->
+  <section class="scene" id="s-create">
+    <div class="card">
+      <div id="create-start">
+        <span class="emoji-big">🎁</span>
+        <div class="step">Kreator prezentu</div>
+        <h2>Już wiem, jaki prezent przygotować!</h2>
+        <p>Czy wysłać zlecenie do Dzieciątka?</p>
+        <div class="answers">
+          <button class="answer" id="create-btn">Tak</button>
+          <button class="answer" id="create-no">Nie</button>
+        </div>
+        <div class="feedback" id="create-feedback" aria-live="polite"></div>
+      </div>
+      <div id="create-anim" hidden>
+        <div class="step">Kreator prezentu</div>
+        <canvas id="workshop" width="480" height="300" aria-label="Animacja: Dzieciątko przekazuje zlecenie, a Mikołaj i elfy przygotowują prezent"></canvas>
+        <p class="anim-caption" id="anim-caption" aria-live="polite"></p>
+        <div class="print-bar" id="anim-bar"><i></i></div>
+        <button class="btn" id="claim-btn" data-go="real" hidden>Odbierz prezent 🎁</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FINAŁ: instrukcja, gdzie czeka prezent -->
+  <section class="scene" id="s-real">
+    <div class="card">
+      <div id="printing">
+        <span class="emoji-big">🕊️</span>
+        <h2>Wysyłam naszego wysłannika…</h2>
+        <div class="print-bar" id="print-bar"><i></i></div>
+        <p class="muted">Chwileczkę, magia świąt potrzebuje sekundy ✨</p>
+      </div>
+      <div id="real-done" hidden>
+        <span class="emoji-big">✉️</span>
+        <div class="step">Wesołych Świąt!</div>
+        <h2 id="real-title"></h2>
+        <ol class="steps" id="real-steps"></ol>
+        <p class="sign">Kocham Cię <span data-imie></span> — <span data-podpis></span> ❤️</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<button class="reset" id="reset" aria-label="Zacznij od nowa">↺</button>
+
+<script>
+(() => {
+  const $ = (s, el = document) => el.querySelector(s);
+  const STORE = "xmas-misja-v2";
+  const ORDER = ["intro", "quiz", "create", "real"];
+
+  // ---------- stan (zapamiętany, żeby odświeżenie nie cofało postępu) ----------
+  const load = () => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch { return {}; } };
+  const save = (st) => { try { localStorage.setItem(STORE, JSON.stringify(st)); } catch {} };
+  let state = Object.assign({ scene: "intro", q: 0, printed: false }, load());
+  if (new URLSearchParams(location.search).has("reset")) {
+    state = { scene: "intro", q: 0, printed: false };
+    // usuń ?reset z adresu, żeby odświeżenie strony nie kasowało postępu
+    try { history.replaceState(null, "", location.pathname + location.hash); } catch {}
+  }
+
+  document.querySelectorAll("[data-imie]").forEach(e => e.textContent = CONFIG.imie);
+  document.querySelectorAll("[data-podpis]").forEach(e => e.textContent = CONFIG.podpis);
+
+  function go(name) {
+    state.scene = name; save(state);
+    document.querySelectorAll(".scene").forEach(s => s.classList.remove("active"));
+    $("#s-" + name).classList.add("active");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (name === "quiz") renderQuiz();
+    if (name === "create") renderCreate();
+    if (name === "real") renderReal();
+  }
+  document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => go(b.dataset.go)));
+
+  const buzz = (ms) => { try { navigator.vibrate && navigator.vibrate(ms); } catch {} };
+
+  // ---------- QUIZ ----------
+  const wrongLines = ["Ojej, nie tym razem! 😅", "Pudło! Spróbuj jeszcze raz 🙈", "Hmm… na pewno? 🤔", "Prawie! (nie, nie prawie) 😄"];
+  function renderQuiz() {
+    const i = state.q, item = CONFIG.quiz[i];
+    if (!item) return go("create");
+    $("#quiz-progress").innerHTML = CONFIG.quiz.map((_, k) => `<span class="${k < i ? "done" : k === i ? "now" : ""}"></span>`).join("");
+    $("#quiz-q").textContent = item.pytanie;
+    $("#quiz-feedback").textContent = ""; $("#quiz-feedback").className = "feedback";
+    const box = $("#quiz-answers"); box.innerHTML = "";
+    let locked = false;
+    item.odpowiedzi.forEach((txt, k) => {
+      const b = document.createElement("button");
+      b.className = "answer"; b.textContent = txt;
+      b.addEventListener("click", () => {
+        if (locked) return;
+        const fb = $("#quiz-feedback");
+        if (k === item.poprawna) {
+          locked = true; b.classList.add("right");
+          fb.textContent = item.komentarz || "Brawo! 🎉"; fb.className = "feedback good";
+          burst(40);
+          setTimeout(() => { state.q++; save(state); state.q < CONFIG.quiz.length ? renderQuiz() : go("create"); }, 1600);
+        } else {
+          b.classList.remove("wrong"); void b.offsetWidth; b.classList.add("wrong");
+          fb.textContent = (item.bledne && item.bledne[k]) || wrongLines[Math.floor(Math.random() * wrongLines.length)]; fb.className = "feedback bad";
+          buzz(120);
+        }
+      });
+      box.appendChild(b);
+    });
+  }
+
+  const esc = (t) => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  // ---------- KREATOR: pikselowa animacja (~20 s) ----------
+  const ANIM_LEN = 20;
+  const U = 4;                                   // 1 piksel sceny = 4 piksele canvasu (scena 120×75)
+  const PAL = { R: "#d62d2d", W: "#f4f4f4", S: "#f3c9a0", K: "#1b1b1b", Y: "#f2c230", P: "#e57373", G: "#2e9e4f", B: "#6b4226", C: "#4fc3f7", T: "#c68642", D: "#4a2e1a" };
+  const SPR = {
+    santa: ["......WW....", ".....RRW....", "....RRRR....", "...RRRRRR...", "..WWWWWWWW..", "..SSKSSKSS..", "..SSSSSSSS..", "..WWWPPWWW..",
+            "..WWWWWWWW..", ".RRRWWWWRRR.", "RRRRRWWRRRRR", "SRRRRRRRRRRS", ".KKKKYYKKKK.", ".RRRRRRRRRR.", ".RRR....RRR.", ".KKK....KKK."],
+    elf:   [".....HW...", "....HH....", "...HHHH...", "..HHHHHH..", ".YYYYYYYY.", "SSSKSSKSSS", ".SSSSSSSS.", "..SSPPSS..",
+            ".GGGGGGGG.", "GGKKYYKKGG", "SGGGGGGGGS", ".GGGGGGGG.", ".GG....GG.", ".BB....BB."],
+    deer:  [".......B.B", "........B.", "......BBB.", "......BBBR", "BBBBBBBBB.", "BBBBBBBB..", ".B.B..B.B.", ".B.B..B.B."],
+    heart: [".R.R.", "RRRRR", "RRRRR", ".RRR.", "..R.."],
+    star:  ["..Y..", ".YYY.", "YYYYY", ".YYY.", "Y...Y"],
+    candy: [".RWR", "W..W", "R...", "W...", "R..."],
+    bauble: [".Y.", "CCC", "CWC", "CCC"],
+    // pies Snikers (dwie klatki — merdanie ogonem)
+    dogA:  ["........DD..", ".......TTTD.", "T......TKTTK", ".T.....TTTT.", "..TTTTTTTT..", "..TTTTTTT...", "..T.T..T.T..", "..D.D..D.D.."],
+    dogB:  ["........DD..", "T......TTTD.", ".T.....TKTTK", ".......TTTT.", "..TTTTTTTT..", "..TTTTTTT...", "..T.T..T.T..", "..D.D..D.D.."]
+  };
+  const dog = (t, x, y, flip = false) => spr(bob(t, 6) ? SPR.dogA : SPR.dogB, x, y, {}, flip);
+  const KUBA = { H: "#d62d2d" }, EWA = { H: "#e05a9a" }, GIENIA = { H: "#8e44ad" }, MATI = { H: "#1e9e5a" };
+  const wc = $("#workshop"), w = wc.getContext("2d");
+  w.imageSmoothingEnabled = false;
+  const rect = (x, y, wd, h, c) => { w.fillStyle = c; w.fillRect(Math.round(x) * U, Math.round(y) * U, wd * U, h * U); };
+  function spr(g, x, y, pal = {}, flip = false) {
+    x = Math.round(x); y = Math.round(y);
+    for (let r = 0; r < g.length; r++) for (let c = 0; c < g[r].length; c++) {
+      const ch = g[r][flip ? g[r].length - 1 - c : c];
+      if (ch !== ".") { w.fillStyle = pal[ch] || PAL[ch]; w.fillRect((x + c) * U, (y + r) * U, U, U); }
+    }
+  }
+  function txt(t, x, y, col = "#fff", size = 14) { w.font = `700 ${size}px "Pixelify Sans", monospace`; w.fillStyle = col; w.fillText(t, x, y); }
+  function label(t, cx, y) {                     // podpis „kto jest kim” nad postacią (współrzędne sceny)
+    w.font = '700 13px "Pixelify Sans", monospace';
+    const tw = w.measureText(t).width, X = cx * U - tw / 2 - 5, Y = y * U - 18;
+    w.fillStyle = "rgba(0,0,0,.65)"; w.beginPath(); w.roundRect(X, Y, tw + 10, 18, 5); w.fill();
+    w.fillStyle = "#fff"; w.fillText(t, X + 5, Y + 13);
+  }
+  const bob = (t, speed = 4) => Math.floor(t * speed) % 2;
+  const winFlakes = Array.from({ length: 14 }, (_, i) => ({ x: (i * 37) % 22, s: 2 + (i % 3), o: i * 1.7 }));
+  function background(t) {
+    rect(0, 0, 120, 62, "#3b2a4a");
+    rect(0, 0, 120, 2, "#2a1e36");
+    // lampki
+    rect(0, 5, 120, 1, "#1b1b1b");
+    const lc = ["#d62d2d", "#f2c230", "#4fc3f7", "#2e9e4f"];
+    for (let i = 0; i < 12; i++) rect(4 + i * 10, 6, 2, 2, (Math.floor(t * 3) + i) % 3 ? lc[i % 4] : "#555");
+    // okno ze śniegiem
+    rect(7, 12, 24, 20, "#6b4226"); rect(8, 13, 22, 18, "#1a2a4f");
+    for (const f of winFlakes) rect(8 + f.x, 13 + ((t * f.s + f.o) % 17), 1, 1, "#fff");
+    rect(18, 13, 1, 18, "#6b4226"); rect(8, 21, 22, 1, "#6b4226");
+    // choinka
+    for (let r = 0; r < 13; r++) { const wd = 1 + Math.floor(r * 0.8) * 2; rect(107 - Math.floor(wd / 2), 45 + r, wd, 1, r % 2 ? "#1d6b35" : "#2e9e4f"); }
+    rect(106, 58, 2, 4, "#6b4226"); rect(106, 43, 2, 2, "#f2c230");
+    [[104, 50], [109, 53], [102, 56], [107, 48], [111, 56]].forEach(([x, y], i) => rect(x, y, 1, 1, (Math.floor(t * 2) + i) % 2 ? lc[i % 4] : "#fff"));
+    // podłoga
+    rect(0, 62, 120, 13, "#7a4e2d");
+    for (let y = 65; y < 75; y += 4) rect(0, y, 120, 1, "#5e3b21");
+  }
+  function gift(x, y) {
+    rect(x, y, 20, 14, "#d62d2d"); rect(x + 9, y, 2, 14, "#f2c230"); rect(x, y + 6, 20, 2, "#f2c230");
+    rect(x + 6, y - 3, 3, 3, "#f2c230"); rect(x + 11, y - 3, 3, 3, "#f2c230");
+  }
+  const CAPTIONS = [
+    "👼 Dzieciątko przyjęło zlecenie — Mikołaj i Snikers sprawdzają listę życzeń…",
+    "🔨 Elf Kuba i elfka Ewa majstrują coś wyjątkowego…",
+    "🎀 Elfka Gienia i elf Mati pakują niespodzianki…",
+    "🛷 Mikołaj i Snikers ruszają w drogę z prezentem…"
+  ];
+  function drawWorkshop(t) {
+    background(t);
+    const phase = Math.min(3, Math.floor(t / 5)), lt = t - phase * 5;
+    if (phase === 0) {                           // Mikołaj i lista życzeń
+      spr(SPR.santa, 24, 46 - bob(t, 2)); label("Mikołaj", 30, 44);
+      dog(t, 9, 54); label("Snikers", 15, 52);
+      rect(42, 20, 46, 3, "#e0c48f"); rect(44, 23, 42, 31, "#fff3d6"); rect(42, 54, 46, 3, "#e0c48f");
+      txt("Lista życzeń", 44 * U + 10, 23 * U + 20, "#6b4226", 15);
+      ["Wspomnienia", "Cała rodzina", "Szczypta magii"].forEach((item, i) => {
+        if (lt > 1 + i) { txt("✓", 44 * U + 10, 23 * U + 46 + i * 24, "#1e8a5a", 15); txt(item, 44 * U + 28, 23 * U + 46 + i * 24, "#1f2a26", 13); }
+      });
+    } else if (phase === 1) {                    // Elf Kuba i elfka Ewa majstrują przy prezencie
+      rect(40, 48, 44, 3, "#8d5a35"); rect(42, 51, 2, 11, "#8d5a35"); rect(80, 51, 2, 11, "#8d5a35");
+      rect(52, 36, 20, 12, "#d62d2d");                            // pudełko rośnie z każdą sekundą
+      if (lt > 1.4) rect(61, 36, 2, 12, "#f2c230");
+      if (lt > 2.4) rect(52, 41, 20, 2, "#f2c230");
+      if (lt > 3.4) { rect(58, 33, 3, 3, "#f2c230"); rect(63, 33, 3, 3, "#f2c230"); }
+      for (let i = 0; i < 6; i++) if ((Math.floor(t * 8) + i) % 3 === 0) rect(48 + (i * 9) % 30, 24 + (i * 7) % 12, 1, 1, "#f2c230");
+      const hit = bob(t, 6);                                      // młotek Kuby
+      rect(39, 41 - hit * 3, 1, 5, "#6b4226"); rect(38, 40 - hit * 3, 3, 2, "#9e9e9e");
+      spr(SPR.elf, 28, 48 - bob(t, 6), KUBA); label("Elf Kuba", 33, 46);
+      spr(SPR.elf, 86, 48 - bob(t + .3, 4), EWA, true); label("Elfka Ewa", 91, 46);
+    } else if (phase === 2) {                    // Elfy pakują niespodzianki do pudła
+      rect(48, 46, 26, 16, "#b5835a"); rect(50, 46, 22, 2, "#7a5233");
+      rect(44, 44, 6, 2, "#c99a6e"); rect(72, 44, 6, 2, "#c99a6e");
+      spr(SPR.elf, 22, 48 - bob(t + .25, 3), GIENIA); label("Elfka Gienia", 27, 46);
+      spr(SPR.elf, 89, 48 - bob(t, 3), MATI, true); label("Elf Mati", 94, 46);
+      ["heart", "star", "candy", "bauble"].forEach((k, i) => {
+        const p = (lt - 0.4 - i * 1.1) / 0.9;
+        if (p < 0 || p > 1) return;
+        const [fx, fy] = i % 2 ? [88, 50] : [30, 50], tx = 59, ty = 44;
+        spr(SPR[k], fx + (tx - fx) * p, fy + (ty - fy) * p - Math.sin(Math.PI * p) * 22);
+      });
+    } else {                                     // Mikołaj zabiera prezent saniami
+      if (lt < 2) {
+        spr(SPR.santa, 22, 46 - bob(t, 2)); label("Mikołaj", 28, 44);
+        gift(52, 48);
+        dog(t, 80, 54, true); label("Snikers", 86, 52);
+        for (let i = 0; i < 6; i++) if ((Math.floor(t * 8) + i) % 3 === 0) rect(48 + (i * 7) % 28, 40 + (i * 5) % 22, 1, 1, "#f2c230");
+      } else if (lt < 5) {
+        const x = -45 + (lt - 2) / 3 * 175, y = 16 + Math.sin(lt * 6) * 1.5;
+        spr(SPR.deer, x + 38, y); spr(SPR.deer, x + 26, y + 1);
+        rect(x + 20, y + 6, 7, 1, "#f2c230");
+        rect(x + 1, y + 2, 6, 5, "#d62d2d"); rect(x + 3, y + 2, 2, 5, "#f2c230");
+        spr(SPR.santa, x + 8, y - 8);
+        rect(x, y + 4, 20, 4, "#d62d2d"); rect(x, y + 4, 20, 1, "#f2c230");
+        rect(x + 3, y + 8, 1, 1, "#f2c230"); rect(x + 15, y + 8, 1, 1, "#f2c230"); rect(x + 1, y + 9, 21, 1, "#f2c230");
+        label("Mikołaj", x + 14, y - 10);
+        dog(t, x - 15, y + 1 + bob(t, 5));                // Snikers leci za saniami
+      }
+    }
+  }
+  let animRaf = 0;
+  function renderCreate() {
+    cancelAnimationFrame(animRaf);
+    $("#create-start").hidden = false; $("#create-anim").hidden = true; $("#claim-btn").hidden = true;
+    $("#create-feedback").textContent = ""; $("#create-feedback").className = "feedback";
+  }
+  async function playWorkshop() {
+    $("#create-start").hidden = true; $("#create-anim").hidden = false;
+    try { await document.fonts.load('700 14px "Pixelify Sans"'); } catch {}
+    const start = performance.now(), cap = $("#anim-caption"), bar = $("#anim-bar i");
+    const frame = (now) => {
+      const t = (now - start) / 1000;
+      if (t >= ANIM_LEN) {
+        background(t);
+        gift(50, 48); label("Twój prezent", 60, 44);
+        dog(t, 76, 54, true);
+        cap.textContent = "Gotowe! Prezent czeka na Ciebie 🎁"; bar.style.width = "100%";
+        $("#claim-btn").hidden = false; burst(60); buzz([60, 40, 60]);
+        return;
+      }
+      drawWorkshop(t);
+      cap.textContent = CAPTIONS[Math.min(3, Math.floor(t / 5))];
+      bar.style.width = (t / ANIM_LEN * 100) + "%";
+      animRaf = requestAnimationFrame(frame);
+    };
+    animRaf = requestAnimationFrame(frame);
+  }
+  $("#create-btn").addEventListener("click", playWorkshop);
+  const noLines = ["Na pewno? Dzieciątko już szykuje papier do pakowania 🥺", "Hmm… spróbuj jeszcze raz 😉", "Tego przycisku chyba nie chcesz nacisnąć 🙈"];
+  let noCount = 0;
+  $("#create-no").addEventListener("click", (e) => {
+    const b = e.currentTarget, fb = $("#create-feedback");
+    b.classList.remove("wrong"); void b.offsetWidth; b.classList.add("wrong");
+    fb.textContent = noLines[noCount++ % noLines.length]; fb.className = "feedback bad";
+    buzz(120);
+  });
+
+  // ---------- FINAŁ: wysłannik z kopertą ----------
+  function showReal() {
+    const R = CONFIG.prawdziwyBilet;
+    $("#printing").hidden = true; $("#real-done").hidden = false;
+    $("#real-title").textContent = R.tytul;
+    $("#real-steps").innerHTML = R.kroki.map(k => `<li>${esc(k)}</li>`).join("");
+  }
+  function renderReal() {
+    if (state.printed) return showReal();
+    $("#printing").hidden = false; $("#real-done").hidden = true;
+    const bar = $("#print-bar"); bar.classList.remove("run"); void bar.offsetWidth; bar.classList.add("run");
+    setTimeout(() => { state.printed = true; save(state); showReal(); burst(200); buzz([60, 40, 60]); }, 3000);
+  }
+
+  $("#reset").addEventListener("click", () => { if (confirm("Zacząć grę od nowa?")) { state = { scene: "intro", q: 0, printed: false }; save(state); go("intro"); } });
+
+  // ---------- ŚNIEG ----------
+  const sc = $("#snow"), sx = sc.getContext("2d"); let flakes = [];
+  function sizeCanvases() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    [sc, cc].forEach(c => { c.width = innerWidth * dpr; c.height = innerHeight * dpr; c.style.width = innerWidth + "px"; c.style.height = innerHeight + "px"; c.getContext("2d").setTransform(dpr, 0, 0, dpr, 0, 0); });
+    flakes = Array.from({ length: Math.round(innerWidth / 6) }, () => ({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: Math.random() * 2.2 + .6, s: Math.random() * .6 + .3, d: Math.random() * Math.PI * 2 }));
+  }
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function snow() {
+    sx.clearRect(0, 0, innerWidth, innerHeight); sx.fillStyle = "rgba(255,255,255,.8)";
+    for (const f of flakes) {
+      f.y += f.s; f.d += .01; f.x += Math.sin(f.d) * .3;
+      if (f.y > innerHeight + 5) { f.y = -5; f.x = Math.random() * innerWidth; }
+      sx.beginPath(); sx.arc(f.x, f.y, f.r, 0, Math.PI * 2); sx.fill();
+    }
+    if (!reduce) requestAnimationFrame(snow);
+  }
+
+  // ---------- KONFETTI ----------
+  const cc = $("#confetti"), cx = cc.getContext("2d"); let bits = [], running = false;
+  const colors = ["#c0392b", "#e9b949", "#1e6b4f", "#ffffff", "#1b8fb5", "#ffb547"];
+  function burst(n) {
+    for (let i = 0; i < n; i++) bits.push({ x: innerWidth / 2, y: innerHeight * .4, vx: (Math.random() - .5) * 12, vy: Math.random() * -12 - 3, w: Math.random() * 8 + 4, h: Math.random() * 5 + 3, a: Math.random() * 6, va: (Math.random() - .5) * .3, c: colors[i % colors.length], life: 0 });
+    if (!running) { running = true; requestAnimationFrame(tick); }
+  }
+  function tick() {
+    cx.clearRect(0, 0, innerWidth, innerHeight);
+    bits = bits.filter(b => b.y < innerHeight + 20 && b.life < 400);
+    for (const b of bits) {
+      b.vy += .28; b.vx *= .99; b.x += b.vx; b.y += b.vy; b.a += b.va; b.life++;
+      cx.save(); cx.translate(b.x, b.y); cx.rotate(b.a); cx.fillStyle = b.c; cx.fillRect(-b.w / 2, -b.h / 2, b.w, b.h); cx.restore();
+    }
+    if (bits.length) requestAnimationFrame(tick); else { running = false; cx.clearRect(0, 0, innerWidth, innerHeight); }
+  }
+
+  addEventListener("resize", sizeCanvases);
+  sizeCanvases(); snow();
+  go(ORDER.includes(state.scene) ? state.scene : "intro");
+})();
+</script>
+</body>
+</html>
