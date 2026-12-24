@@ -30,3 +30,5 @@ public/pagefind
 # claude
 CLAUDE.md
 .claude/
+# prywatne dane lotu (prezent świąteczny)
+public/christmas/dane-lotu.js

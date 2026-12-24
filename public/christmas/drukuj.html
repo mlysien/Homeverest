@@ -23,10 +23,10 @@
 
   /* Ulotka A4 */
   .flyer { width: 794px; min-height: 1123px; margin: 0 auto 24px; background: #fff; display: flex; flex-direction: column; box-shadow: 0 6px 30px rgba(11,31,58,.12); }
-  .hero { background: linear-gradient(135deg, var(--navy) 0%, #12345f 60%, var(--blue) 100%); color: #fff; padding: 40px 56px 48px; position: relative; overflow: hidden; }
+  .hero { background: linear-gradient(135deg, var(--navy) 0%, #12345f 60%, var(--blue) 100%); color: #fff; padding: 32px 56px 34px; position: relative; overflow: hidden; }
   .hero::after { content: ""; position: absolute; right: -120px; top: -120px; width: 420px; height: 420px; border-radius: 50%;
     background: radial-gradient(circle, rgba(43,179,230,.35), transparent 65%); }
-  .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 52px; position: relative; z-index: 1; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 34px; position: relative; z-index: 1; }
   .brand { display: flex; align-items: center; gap: 12px; }
   .brand-mark { width: 40px; height: 40px; border-radius: 10px; background: linear-gradient(135deg, var(--cyan), var(--blue)); display: grid; place-items: center; font-weight: 800; font-size: 18px; }
   .brand-name { font-weight: 800; font-size: 18px; letter-spacing: -.01em; line-height: 1.1; }
@@ -39,41 +39,43 @@
   .ms-logo i:nth-child(3) { background: #00a4ef; } .ms-logo i:nth-child(4) { background: #ffb900; }
 
   .eyebrow { position: relative; z-index: 1; display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--cyan); margin-bottom: 14px; }
-  .hero h1 { position: relative; z-index: 1; font-size: 46px; line-height: 1.08; font-weight: 800; letter-spacing: -.02em; max-width: 560px; }
+  .hero h1 { position: relative; z-index: 1; font-size: 42px; line-height: 1.08; font-weight: 800; letter-spacing: -.02em; max-width: 560px; }
   .hero h1 span { color: var(--cyan); }
-  .hero .lead { position: relative; z-index: 1; font-size: 17px; line-height: 1.55; max-width: 540px; margin-top: 18px; opacity: .9; }
+  .hero .lead { position: relative; z-index: 1; font-size: 17px; line-height: 1.55; max-width: 540px; margin-top: 14px; opacity: .9; }
 
   .stats { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--line); }
-  .stat { padding: 24px 28px; text-align: center; border-right: 1px solid var(--line); }
+  .stat { padding: 16px 28px; text-align: center; border-right: 1px solid var(--line); }
   .stat:last-child { border-right: 0; }
   .stat b { display: block; font-size: 32px; font-weight: 800; color: var(--blue); letter-spacing: -.02em; }
   .stat span { font-size: 13px; color: var(--muted); }
 
-  .body { padding: 36px 56px 24px; flex: 1; }
-  .body h2 { font-size: 22px; font-weight: 800; color: var(--navy); margin-bottom: 18px; letter-spacing: -.01em; }
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  .item { border: 1px solid var(--line); border-radius: 10px; padding: 18px; border-top: 3px solid var(--blue); }
+  .flyer > * { flex-shrink: 0; }
+  .body { padding: 26px 56px 0; flex: 1 1 auto; }
+  .body h2 { font-size: 22px; font-weight: 800; color: var(--navy); margin-bottom: 14px; letter-spacing: -.01em; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .item { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; border-top: 3px solid var(--blue); }
   .item .num { font-size: 12px; font-weight: 700; color: var(--blue); letter-spacing: .1em; }
   .item h3 { font-size: 16px; font-weight: 700; margin: 6px 0; color: var(--navy); }
   .item p { font-size: 13px; line-height: 1.5; color: var(--muted); }
 
-  .cta { margin: 28px 56px 0; background: #f5f8fc; border: 1px solid var(--line); border-radius: 12px; padding: 24px 28px; display: flex; gap: 28px; align-items: center; }
+  .cta { margin: 22px 56px 0; background: #f5f8fc; border: 1px solid var(--line); border-radius: 12px; padding: 20px 26px; display: flex; gap: 28px; align-items: center; }
   .cta h2 { font-size: 20px; font-weight: 800; color: var(--navy); margin-bottom: 8px; }
   .cta p { font-size: 14px; line-height: 1.5; color: var(--muted); }
   .cta ul { list-style: none; margin-top: 12px; }
   .cta li { font-size: 13px; color: var(--ink); padding-left: 22px; position: relative; margin: 5px 0; }
   .cta li::before { content: "✓"; position: absolute; left: 0; color: var(--blue); font-weight: 800; }
   #qr { flex: none; background: #fff; padding: 10px; border-radius: 8px; border: 1px solid var(--line); text-align: center; }
-  #qr img, #qr canvas { width: 160px !important; height: 160px !important; display: block; }
+  #qr img, #qr canvas { width: 140px !important; height: 140px !important; display: block; }
   #qr::after { content: "Zeskanuj telefonem"; display: block; font-size: 11px; font-weight: 600; color: var(--muted); margin-top: 6px; }
 
-  .foot { margin-top: 28px; padding: 18px 56px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
+  .foot { margin-top: 22px; padding: 14px 56px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
 
   @media print {
     @page { size: A4; margin: 0; }
     body { background: #fff; padding: 0; }
     .tools { display: none; }
-    .flyer { box-shadow: none; margin: 0; width: 210mm; min-height: 297mm; break-after: page; }
+    html, body { width: 210mm; height: 297mm; overflow: hidden; }
+    .flyer { box-shadow: none; margin: 0; width: 210mm; height: 297mm; min-height: 0; overflow: hidden; break-inside: avoid; }
     .hero, .stat b, .item, .ms-logo i, .brand-mark { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   }
 </style>

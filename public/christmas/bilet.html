@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E-bilet</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<script src="dane-lotu.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Inter", "Segoe UI", system-ui, sans-serif; color: #000; background: #ddd; padding: 16px; }
+
+  .tools { width: 210mm; margin: 0 auto 16px; background: #fff; padding: 14px 16px; border-radius: 10px; font-size: 13px; color: #333; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .tools.warn { outline: 2px solid #d00; }
+  .tools b { color: #d00; }
+  .tools button { font: 700 15px "Inter", sans-serif; background: #000; color: #fff; border: 0; border-radius: 6px; padding: 10px 22px; cursor: pointer; flex: none; }
+
+  .page { width: 210mm; height: 297mm; margin: 0 auto; background: #fff; padding: 16mm 16mm 14mm; display: flex; flex-direction: column; }
+
+  header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2.5px solid #000; padding-bottom: 5mm; }
+  header h1 { font-size: 22pt; font-weight: 800; letter-spacing: -.01em; }
+  header p { font-size: 9pt; color: #444; margin-top: 1mm; }
+  .pnr { text-align: right; }
+  .pnr strong { display: block; font-size: 22pt; font-weight: 800; letter-spacing: .12em; border: 2px solid #000; padding: 1mm 4mm; margin-top: 1mm; }
+
+  label, .lbl { display: block; font-size: 7pt; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: #555; }
+  h2 { font-size: 9pt; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; margin: 7mm 0 3mm; }
+
+  .pax { border: 1.5px solid #000; border-radius: 2mm; }
+  .pax div { display: grid; grid-template-columns: 10mm 1fr; padding: 2.4mm 4mm; font-size: 11pt; font-weight: 600; }
+  .pax div + div { border-top: 1px solid #bbb; }
+  .pax .n { color: #555; }
+
+  .flight { border: 1.5px solid #000; border-radius: 2mm; display: grid; grid-template-columns: 1fr 46mm; overflow: hidden; }
+  .flight + .flight { margin-top: 6mm; }
+  .seg { padding: 5mm 6mm; }
+  .seg-head { display: flex; justify-content: space-between; align-items: center; font-size: 9pt; font-weight: 800; letter-spacing: .1em; }
+  .seg-head .tag { border: 1.5px solid #000; border-radius: 1.5mm; padding: .5mm 2.5mm; }
+  .legs { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 4mm; margin-top: 4mm; }
+  .leg .code { font-size: 30pt; font-weight: 800; line-height: 1; }
+  .leg .time { font-size: 18pt; font-weight: 800; margin-top: 1.5mm; }
+  .leg .city { font-size: 10pt; font-weight: 600; margin-top: 1mm; }
+  .leg .apt { font-size: 8pt; color: #444; }
+  .leg.to { text-align: right; }
+  .mid { text-align: center; font-size: 8pt; color: #444; }
+  .mid .line { width: 34mm; border-top: 2px dotted #000; position: relative; margin: 3mm auto; }
+  .mid .line::after { content: "✈"; position: absolute; left: 50%; top: -3.4mm; transform: translateX(-50%); background: #fff; padding: 0 1.5mm; font-size: 12pt; color: #000; }
+  .stub { border-left: 2px dashed #000; padding: 5mm; display: flex; flex-direction: column; gap: 3mm; }
+  .stub .val { font-size: 11pt; font-weight: 800; margin-top: .5mm; }
+  .barcode { margin-top: auto; height: 15mm; background: repeating-linear-gradient(90deg, #000 0 .5mm, #fff .5mm 1mm, #000 1mm 1.8mm, #fff 1.8mm 2.2mm, #000 2.2mm 2.5mm, #fff 2.5mm 3.3mm); }
+
+  .info { margin-top: auto; border-top: 1px solid #000; padding-top: 4mm; font-size: 8pt; line-height: 1.5; color: #333; display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+  .info b { color: #000; }
+
+  .missing { outline: 2px dashed #d00; outline-offset: 1px; color: #d00; }
+
+  @media print {
+    @page { size: A4; margin: 0; }
+    html, body { width: 210mm; height: 297mm; overflow: hidden; background: #fff; padding: 0; }
+    .tools { display: none; }
+    .page { margin: 0; }
+    .missing { outline: 0; color: #000; }
+  }
+</style>
+</head>
+<body>
+  <div class="tools" id="tools">
+    <span id="tools-msg">Drukuj na A4, marginesy: brak.</span>
+    <button onclick="print()">Drukuj</button>
+  </div>
+
+  <main class="page">
+    <header>
+      <div>
+        <h1>E-bilet · Potwierdzenie rezerwacji</h1>
+        <p>Podróż w obie strony · Wrocław ⇄ Palma de Mallorca</p>
+      </div>
+      <div class="pnr"><span class="lbl">Kod rezerwacji</span><strong id="pnr"></strong></div>
+    </header>
+
+    <h2>Pasażerowie</h2>
+    <div class="pax" id="pax"></div>
+
+    <h2>Loty</h2>
+    <div id="flights"></div>
+
+    <div class="info">
+      <p><b>Odprawa i bagaż.</b> Na lotnisko przyjedź co najmniej 2 godziny przed odlotem. Miej przy sobie dowód osobisty lub paszport każdego pasażera.</p>
+      <p><b>Godziny lokalne.</b> Wszystkie godziny podano w czasie lokalnym lotnisk. Wrocław i Palma leżą w tej samej strefie czasowej.</p>
+    </div>
+  </main>
+
+<script>
+  const B = CONFIG.bilet, missing = [];
+  const esc = (t) => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  // pusta wartość = do uzupełnienia w config.js (zaznaczona na podglądzie)
+  const v = (val, what, ph = "—") => {
+    if (val) return esc(val);
+    missing.push(what); return `<span class="missing">${ph}</span>`;
+  };
+  const dur = (a, b) => {
+    if (!a || !b) return "";
+    const m = ([h, mm]) => +h * 60 + +mm, d = (m(b.split(":")) - m(a.split(":")) + 1440) % 1440;
+    return `${Math.floor(d / 60)} h ${String(d % 60).padStart(2, "0")} min`;
+  };
+
+  document.getElementById("pnr").innerHTML = v(B.rezerwacja, "kod rezerwacji");
+  const pax = CONFIG.pasazerowie.length ? CONFIG.pasazerowie : [""];
+  document.getElementById("pax").innerHTML = pax.map((p, i) =>
+    `<div><span class="n">${i + 1}.</span><span>${v(p, "imiona i nazwiska pasażerów", "Imię i nazwisko")}</span></div>`).join("");
+
+  document.getElementById("flights").innerHTML = B.loty.map(f => `
+    <section class="flight">
+      <div class="seg">
+        <div class="seg-head"><span class="tag">${esc(f.typ.toUpperCase())}</span><span>${v(f.data, "data")}</span></div>
+        <div class="legs">
+          <div class="leg">
+            <label>Odlot</label>
+            <div class="code">${esc(f.z.kod)}</div>
+            <div class="time">${v(f.odlot, "godzina odlotu (" + f.typ + ")", "--:--")}</div>
+            <div class="city">${esc(f.z.miasto)}</div><div class="apt">${esc(f.z.lotnisko)}</div>
+          </div>
+          <div class="mid"><div>${dur(f.odlot, f.przylot)}</div><div class="line"></div></div>
+          <div class="leg to">
+            <label>Przylot</label>
+            <div class="code">${esc(f.do.kod)}</div>
+            <div class="time">${v(f.przylot, "godzina przylotu (" + f.typ + ")", "--:--")}</div>
+            <div class="city">${esc(f.do.miasto)}</div><div class="apt">${esc(f.do.lotnisko)}</div>
+          </div>
+        </div>
+      </div>
+      <div class="stub">
+        <div><label>Numer lotu</label><div class="val">${v(f.numer, "numer lotu (" + f.typ + ")")}</div></div>
+        <div><label>Trasa</label><div class="val">${esc(f.z.kod)} → ${esc(f.do.kod)}</div></div>
+        <div><label>Data</label><div class="val">${esc(f.data)}</div></div>
+        <div><label>Odlot</label><div class="val">${esc(f.odlot || "--:--")}</div></div>
+        <div class="barcode"></div>
+      </div>
+    </section>`).join("");
+
+  if (missing.length) {
+    const t = document.getElementById("tools"); t.classList.add("warn");
+    document.getElementById("tools-msg").innerHTML = `<b>Uzupełnij w config.js:</b> ${[...new Set(missing)].map(esc).join(", ")}.`;
+  }
+</script>
+</body>
+</html>

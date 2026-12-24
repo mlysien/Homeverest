@@ -2,20 +2,29 @@
 // KONFIGURACJA — tu zmieniasz treści, pytania i bilet
 // ============================================================
 const CONFIG = {
-  imie: "Kochanie",            // jak zwracać się do żony
-  podpis: "Twój Mąż",           // podpis pod wiadomościami
+  imie: "Kaś",                 // jak zwracać się do żony
+  podpis: "Mat",                // podpis pod wiadomościami
 
-  // --- Bilet: każde pole odkrywa jedno pytanie z quizu ---
+  // --- Szczegóły lotu (drukowane na bilet.html) ---
+  // Kod rezerwacji, numery lotów i pasażerowie są w dane-lotu.js (plik lokalny, poza repozytorium).
+  // Bez niego bilet.html zaznacza brakujące pola na czerwono.
   bilet: {
-    skad:       { kod: "WRO", miasto: "Wrocław" },
-    dokad:      { kod: "PMI", miasto: "Palma de Mallorca" },
-    wylot:      "31.03.2027 · 06:00",
-    powrot:     "05.04.2027 · 09:45",
-    rezerwacja: ""
+    rezerwacja: "",
+    loty: [
+      { typ: "Wylot",  data: "31.03.2027", numer: "",
+        z:  { kod: "WRO", miasto: "Wrocław",           lotnisko: "Port Lotniczy Wrocław" },
+        do: { kod: "PMI", miasto: "Palma de Mallorca", lotnisko: "Aeropuerto de Palma de Mallorca" },
+        odlot: "06:00", przylot: "08:50" },
+      { typ: "Powrót", data: "05.04.2027", numer: "",
+        z:  { kod: "PMI", miasto: "Palma de Mallorca", lotnisko: "Aeropuerto de Palma de Mallorca" },
+        do: { kod: "WRO", miasto: "Wrocław",           lotnisko: "Port Lotniczy Wrocław" },
+        odlot: "09:45", przylot: "12:35" }
+    ]
   },
 
   // --- Quiz ---
   // poprawna: indeks poprawnej odpowiedzi (0 = pierwsza)
+  // bledne (opcjonalnie): { indeks: "komunikat" } dla wybranych złych odpowiedzi
   quiz: [
     {
       pytanie: "Gdybyś miała wybrać kategorię, z której chciałabyś mieć prezent, to jaka to by była?",
@@ -39,6 +48,7 @@ const CONFIG = {
       pytanie: "Dobrze, czyli chcesz budować wspomnienia z Matim i Stasiem. A powiedz mi jeszcze, z którego miejsca macie najwięcej wspomnień?",
       odpowiedzi: ["Wisła", "Praga", "Bielawa"],
       poprawna: 0,
+      bledne: { 2: "Taaa, na pewno 😂" },   // własny komunikat dla konkretnej złej odpowiedzi
       komentarz: "Wisła! Tyle pięknych chwil 🏔️"
     },
     {
@@ -49,9 +59,9 @@ const CONFIG = {
     },
     {
       pytanie: "Dobrze, czyli już wiem prawie wszystko, zostało nam tylko kilka rzeczy do doprecyzowania. Gdzie?",
-      odpowiedzi: ["Piękna Polska", "Zagranica", "Ogródek w domu"],
+      odpowiedzi: ["Ogródek", "Poza granicami", "Przed TV"],
       poprawna: 1,
-      komentarz: "Zagranica! Paszport w gotowości 🌍"
+      komentarz: "Poza granicami! Paszport w gotowości 🌍"
     },
     {
       pytanie: "Tak, czyli wybrałaś zagranicę, a bardziej…",
@@ -64,32 +74,19 @@ const CONFIG = {
       odpowiedzi: ["Tak, w Maladze", "Nie, w ogóle"],
       poprawna: 0,
       komentarz: "Malaga! Piękne wspomnienia ☀️"
-    },
-    {
-      pytanie: "Super, byliście w Maladze, to może teraz gdzie indziej?",
-      odpowiedzi: ["Malaga", "Albacete", "Palma de Mallorca"],
-      poprawna: 2,
-      komentarz: "Palma de Mallorca! Chyba już wiesz, co to znaczy… 🌴"
-    },
-    {
-      pytanie: "Dobra, to chyba już to mamy. Czy potwierdzasz, że chciałabyś zbudować nowe wspomnienia ze Stasiem i Matim w Palmie de Mallorca?",
-      odpowiedzi: ["Tak", "Nie"],
-      poprawna: 0,
-      komentarz: "Wiedziałem! ❤️"
     }
   ],
 
-  // --- Finał ---
-  wiadomosc: "Słońce, morze, my dwoje. Pakuj walizkę — lecimy na Majorkę!",
+  // --- Pasażerowie na bilecie (imię i nazwisko) — uzupełniane w dane-lotu.js ---
+  pasazerowie: [],
 
-  // --- Po kliknięciu „Spraw, żeby to była prawda”: gdzie jest prawdziwy bilet ---
-  // UZUPEŁNIJ: wpisz prawdziwe miejsce, w którym schowasz bilet!
+  // --- Finał gry: gdzie czeka prezent ---
   prawdziwyBilet: {
-    tytul: "Prawdziwy bilet już na Ciebie czeka",
+    tytul: "Twój prezent już na Ciebie czeka",
     kroki: [
-      "Idź do sypialni 🚪",
-      "Otwórz szafę i zajrzyj na górną półkę 🧳",
-      "W walizce znajdziesz kopertę z biletem ✉️"
+      "Udaj się do swojego pokoju 🚪",
+      "Czeka tam na Ciebie nasz wysłannik — poznasz go po białym kolorze 🤍",
+      "Nasz wysłannik ma dla Ciebie prezent — jest w kopercie ✉️"
     ]
   }
 };

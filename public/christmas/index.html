@@ -116,45 +116,6 @@ p + p { margin-top: 10px; }
 .steps li:nth-child(2) { animation-delay: .5s; } .steps li:nth-child(3) { animation-delay: 1s; } .steps li:nth-child(4) { animation-delay: 1.5s; } .steps li:nth-child(5) { animation-delay: 2s; }
 
 /* Finał */
-.final-head { text-align: center; color: #fff; margin-bottom: 18px; }
-.final-head h1 { color: var(--gold); text-shadow: 0 2px 20px rgba(233,185,73,.35); }
-.final-head p { color: #e8efe9; }
-.ticket {
-  position: relative; border-radius: var(--radius); overflow: hidden;
-  background: linear-gradient(160deg, #fffdf7 0%, #fff4dc 100%);
-  box-shadow: 0 24px 60px rgba(0,0,0,.5);
-}
-.ticket-top {
-  background: linear-gradient(135deg, var(--sea) 0%, #4fc3e0 60%, var(--sun) 140%);
-  color: #fff; padding: 18px 20px 22px; position: relative;
-}
-.ticket-top small { font-weight: 800; letter-spacing: .16em; font-size: 11px; opacity: .9; }
-.route { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
-.route b { font: 800 40px "Nunito", sans-serif; letter-spacing: .04em; }
-.route .plane { font-size: 26px; animation: fly 2.4s ease-in-out infinite; }
-@keyframes fly { 50% { transform: translateX(6px) translateY(-3px); } }
-.route-names { display: flex; justify-content: space-between; font-size: 13px; opacity: .95; }
-.ticket-cut { height: 0; border-top: 2px dashed #e5d3ad; margin: 0 18px; position: relative; }
-.ticket-cut::before, .ticket-cut::after { content: ""; position: absolute; top: -13px; width: 24px; height: 24px; border-radius: 50%; background: var(--bg); }
-.ticket-cut::before { left: -30px; } .ticket-cut::after { right: -30px; }
-.ticket-body { padding: 20px 20px 24px; }
-.ticket-body .row { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
-.ticket-body .row div { flex: 1; }
-.ticket-body label { display: block; font-size: 11px; font-weight: 800; letter-spacing: .12em; color: var(--muted); text-transform: uppercase; }
-.ticket-body span { font-weight: 800; font-size: 16px; }
-.ticket-msg { font-family: "Playfair Display", serif; font-style: italic; font-size: 20px; line-height: 1.35; text-align: center; margin-top: 8px; color: var(--green); }
-.barcode { height: 44px; margin-top: 18px; border-radius: 4px; background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 4px, var(--ink) 4px 7px, transparent 7px 9px, var(--ink) 9px 10px, transparent 10px 13px); opacity: .85; }
-.ticket .q { color: #c9bfa8; }
-.route b.q { color: rgba(255,255,255,.55); }
-.ticket .pop { display: inline-block; animation: pop .6s cubic-bezier(.2,1.6,.4,1); }
-@keyframes pop { 0% { transform: scale(.3); opacity: 0; } 100% { transform: none; opacity: 1; } }
-.ticket.mini { margin-bottom: 16px; }
-.ticket.mini .ticket-top { padding: 12px 18px 14px; }
-.ticket.mini .route b { font-size: 30px; }
-.ticket.mini .ticket-body { padding: 14px 18px 10px; }
-.ticket.mini .ticket-body .row { margin-bottom: 8px; }
-.ticket.mini .ticket-body span { font-size: 15px; }
-.ticket.mini .pax, .ticket.mini .barcode, .ticket.mini .ticket-msg { display: none; }
 .sign { text-align: center; color: var(--gold-soft); margin-top: 18px; font-family: "Playfair Display", serif; font-style: italic; font-size: 18px; }
 
 #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
@@ -173,7 +134,7 @@ p + p { margin-top: 10px; }
       <div class="step">Niespodzianka!</div>
       <h1>Mam Cię!</h1>
       <p>Z tym kursem AI dla analityków to był żart. Żadnych szkoleń, żadnych testów kompetencji. 😉</p>
-      <p>Prawdziwy prezent czeka na Ciebie na samym końcu… ale najpierw musisz go sobie wybrać…</p>
+      <p>Przygotowałem dla Ciebie specjalny kreator prezentów 🎁 Odpowiedz na kilka pytań, a on sam dobierze prezent idealny dla Ciebie.</p>
       <p class="muted">Gotowa?</p>
       <button class="btn" data-go="quiz">Zaczynamy! 🎄</button>
     </div>
@@ -196,47 +157,39 @@ p + p { margin-top: 10px; }
       <div id="create-start">
         <span class="emoji-big">🎁</span>
         <div class="step">Kreator prezentu</div>
-        <h2>Mam wszystko, czego potrzebuję!</h2>
-        <p>Kliknij przycisk, a Mikołaj i jego elfy wezmą się do pracy.</p>
-        <button class="btn" id="create-btn">Utwórz prezent ✨</button>
+        <h2>Już wiem, jaki prezent przygotować!</h2>
+        <p>Czy wysłać zlecenie do Dzieciątka?</p>
+        <div class="answers">
+          <button class="answer" id="create-btn">Tak</button>
+          <button class="answer" id="create-no">Nie</button>
+        </div>
+        <div class="feedback" id="create-feedback" aria-live="polite"></div>
       </div>
       <div id="create-anim" hidden>
         <div class="step">Kreator prezentu</div>
-        <canvas id="workshop" width="480" height="300" aria-label="Animacja: Mikołaj i elfy przygotowują prezent"></canvas>
+        <canvas id="workshop" width="480" height="300" aria-label="Animacja: Dzieciątko przekazuje zlecenie, a Mikołaj i elfy przygotowują prezent"></canvas>
         <p class="anim-caption" id="anim-caption" aria-live="polite"></p>
         <div class="print-bar" id="anim-bar"><i></i></div>
-        <button class="btn" id="claim-btn" data-go="final" hidden>Odbierz prezent 🎁</button>
+        <button class="btn" id="claim-btn" data-go="real" hidden>Odbierz prezent 🎁</button>
       </div>
     </div>
   </section>
 
-  <!-- FINAŁ: bilet -->
-  <section class="scene" id="s-final">
-    <div class="final-head">
-      <span class="emoji-big">🌴</span>
-      <h1>Wesołych Świąt!</h1>
-      <p>Wszystkie pytania zaliczone. Oto Twój prezent:</p>
-    </div>
-    <div class="ticket" id="final-ticket"></div>
-    <button class="btn" data-go="real">Spraw, żeby to była prawda ✨</button>
-    <p class="sign">Kocham Cię — <span data-podpis></span> ❤️</p>
-  </section>
-
-  <!-- PRAWDZIWY BILET -->
+  <!-- FINAŁ: instrukcja, gdzie czeka prezent -->
   <section class="scene" id="s-real">
     <div class="card">
       <div id="printing">
-        <span class="emoji-big">🖨️</span>
-        <h2>Drukuję prawdziwy bilet…</h2>
+        <span class="emoji-big">🕊️</span>
+        <h2>Wysyłam naszego wysłannika…</h2>
         <div class="print-bar" id="print-bar"><i></i></div>
         <p class="muted">Chwileczkę, magia świąt potrzebuje sekundy ✨</p>
       </div>
       <div id="real-done" hidden>
         <span class="emoji-big">✉️</span>
-        <div class="step">Ostatnie zadanie</div>
+        <div class="step">Wesołych Świąt!</div>
         <h2 id="real-title"></h2>
         <ol class="steps" id="real-steps"></ol>
-        <p class="muted" style="margin-top:18px">Wesołych Świąt i do zobaczenia na Majorce 🌞</p>
+        <p class="sign">Kocham Cię <span data-imie></span> — <span data-podpis></span> ❤️</p>
       </div>
     </div>
   </section>
@@ -248,7 +201,7 @@ p + p { margin-top: 10px; }
 (() => {
   const $ = (s, el = document) => el.querySelector(s);
   const STORE = "xmas-misja-v2";
-  const ORDER = ["intro", "quiz", "create", "final", "real"];
+  const ORDER = ["intro", "quiz", "create", "real"];
 
   // ---------- stan (zapamiętany, żeby odświeżenie nie cofało postępu) ----------
   const load = () => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch { return {}; } };
@@ -270,7 +223,6 @@ p + p { margin-top: 10px; }
     window.scrollTo({ top: 0, behavior: "smooth" });
     if (name === "quiz") renderQuiz();
     if (name === "create") renderCreate();
-    if (name === "final") renderFinal();
     if (name === "real") renderReal();
   }
   document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => go(b.dataset.go)));
@@ -300,7 +252,7 @@ p + p { margin-top: 10px; }
           setTimeout(() => { state.q++; save(state); state.q < CONFIG.quiz.length ? renderQuiz() : go("create"); }, 1600);
         } else {
           b.classList.remove("wrong"); void b.offsetWidth; b.classList.add("wrong");
-          fb.textContent = wrongLines[Math.floor(Math.random() * wrongLines.length)]; fb.className = "feedback bad";
+          fb.textContent = (item.bledne && item.bledne[k]) || wrongLines[Math.floor(Math.random() * wrongLines.length)]; fb.className = "feedback bad";
           buzz(120);
         }
       });
@@ -308,61 +260,28 @@ p + p { margin-top: 10px; }
     });
   }
 
-  // ---------- BILET ----------
-  // known: ile pytań rozwiązano; fresh: indeks pytania, którego pole właśnie się odsłoniło
   const esc = (t) => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  function renderTicket(el, known, fresh) {
-    const B = CONFIG.bilet;
-    const idx = (pole) => CONFIG.quiz.findIndex(q => q.pole === pole);
-    const val = (pole, text, hidden = "???") => {
-      const i = idx(pole), shown = i < 0 || i < known;
-      return shown ? `<span class="${i === fresh ? "pop" : ""}">${esc(text)}</span>` : `<span class="q">${hidden}</span>`;
-    };
-    const code = (pole, text) => {
-      const i = idx(pole), shown = i < 0 || i < known;
-      return shown ? `<b class="${i === fresh ? "pop" : ""}">${esc(text)}</b>` : `<b class="q">???</b>`;
-    };
-    el.innerHTML = `
-      <div class="ticket-top">
-        <small>BILET LOTNICZY · E-TICKET</small>
-        <div class="route">${code("skad", B.skad.kod)}<span class="plane">✈️</span>${code("dokad", B.dokad.kod)}</div>
-        <div class="route-names">${val("skad", B.skad.miasto, "?")}${val("dokad", B.dokad.miasto, "?")}</div>
-      </div>
-      <div class="ticket-cut"></div>
-      <div class="ticket-body">
-        <div class="row pax">
-          <div><label>Pasażerka</label><span>${esc(CONFIG.imie)}</span></div>
-          <div><label>Towarzysz</label><span>${esc(CONFIG.podpis)}</span></div>
-        </div>
-        <div class="row">
-          <div><label>Wylot</label>${val("wylot", B.wylot)}</div>
-          <div><label>Powrót</label>${val("powrot", B.powrot)}</div>
-        </div>
-        <div class="row">
-          <div><label>Kod rezerwacji</label>${val("rezerwacja", B.rezerwacja)}</div>
-        </div>
-        <p class="ticket-msg">${esc(CONFIG.wiadomosc)}</p>
-        <div class="barcode"></div>
-      </div>`;
-  }
 
   // ---------- KREATOR: pikselowa animacja (~20 s) ----------
   const ANIM_LEN = 20;
   const U = 4;                                   // 1 piksel sceny = 4 piksele canvasu (scena 120×75)
-  const PAL = { R: "#d62d2d", W: "#f4f4f4", S: "#f3c9a0", K: "#1b1b1b", Y: "#f2c230", P: "#e57373", G: "#2e9e4f", B: "#6b4226", C: "#4fc3f7" };
+  const PAL = { R: "#d62d2d", W: "#f4f4f4", S: "#f3c9a0", K: "#1b1b1b", Y: "#f2c230", P: "#e57373", G: "#2e9e4f", B: "#6b4226", C: "#4fc3f7", T: "#c68642", D: "#4a2e1a" };
   const SPR = {
     santa: ["......WW....", ".....RRW....", "....RRRR....", "...RRRRRR...", "..WWWWWWWW..", "..SSKSSKSS..", "..SSSSSSSS..", "..WWWPPWWW..",
             "..WWWWWWWW..", ".RRRWWWWRRR.", "RRRRRWWRRRRR", "SRRRRRRRRRRS", ".KKKKYYKKKK.", ".RRRRRRRRRR.", ".RRR....RRR.", ".KKK....KKK."],
     elf:   [".....HW...", "....HH....", "...HHHH...", "..HHHHHH..", ".YYYYYYYY.", "SSSKSSKSSS", ".SSSSSSSS.", "..SSPPSS..",
             ".GGGGGGGG.", "GGKKYYKKGG", "SGGGGGGGGS", ".GGGGGGGG.", ".GG....GG.", ".BB....BB."],
-    plane: ["...WW....", "W..WWW...", "WWWWWWWWC", "W..WWW...", "...WW...."],
     deer:  [".......B.B", "........B.", "......BBB.", "......BBBR", "BBBBBBBBB.", "BBBBBBBB..", ".B.B..B.B.", ".B.B..B.B."],
-    glasses: ["KKKKKKK", ".KK.KK."],
-    ball:  [".RW.", "RWYC", "WYCR", ".CR."],
-    towel: ["PWPWP", "PWPWP", "PWPWP"],
-    cream: [".W.", "YYY", "YYY", "YYY"]
+    heart: [".R.R.", "RRRRR", "RRRRR", ".RRR.", "..R.."],
+    star:  ["..Y..", ".YYY.", "YYYYY", ".YYY.", "Y...Y"],
+    candy: [".RWR", "W..W", "R...", "W...", "R..."],
+    bauble: [".Y.", "CCC", "CWC", "CCC"],
+    // pies Snikers (dwie klatki — merdanie ogonem)
+    dogA:  ["........DD..", ".......TTTD.", "T......TKTTK", ".T.....TTTT.", "..TTTTTTTT..", "..TTTTTTT...", "..T.T..T.T..", "..D.D..D.D.."],
+    dogB:  ["........DD..", "T......TTTD.", ".T.....TKTTK", ".......TTTT.", "..TTTTTTTT..", "..TTTTTTT...", "..T.T..T.T..", "..D.D..D.D.."]
   };
-  const FRANEK = { H: "#d62d2d" }, JEDREK = { H: "#1e9e5a" };
+  const dog = (t, x, y, flip = false) => spr(bob(t, 6) ? SPR.dogA : SPR.dogB, x, y, {}, flip);
+  const KUBA = { H: "#d62d2d" }, EWA = { H: "#e05a9a" }, GIENIA = { H: "#8e44ad" }, MATI = { H: "#1e9e5a" };
   const wc = $("#workshop"), w = wc.getContext("2d");
   w.imageSmoothingEnabled = false;
   const rect = (x, y, wd, h, c) => { w.fillStyle = c; w.fillRect(Math.round(x) * U, Math.round(y) * U, wd * U, h * U); };
@@ -406,44 +325,49 @@ p + p { margin-top: 10px; }
     rect(x + 6, y - 3, 3, 3, "#f2c230"); rect(x + 11, y - 3, 3, 3, "#f2c230");
   }
   const CAPTIONS = [
-    "🎅 Mikołaj sprawdza Twoją listę życzeń…",
-    "🧝 Elf Franek rezerwuje loty…",
-    "🧳 Elfy Jędrek i Franek pakują walizki…",
-    "🛷 Mikołaj pakuje prezent i rusza w drogę…"
+    "👼 Dzieciątko przyjęło zlecenie — Mikołaj i Snikers sprawdzają listę życzeń…",
+    "🔨 Elf Kuba i elfka Ewa majstrują coś wyjątkowego…",
+    "🎀 Elfka Gienia i elf Mati pakują niespodzianki…",
+    "🛷 Mikołaj i Snikers ruszają w drogę z prezentem…"
   ];
   function drawWorkshop(t) {
     background(t);
     const phase = Math.min(3, Math.floor(t / 5)), lt = t - phase * 5;
     if (phase === 0) {                           // Mikołaj i lista życzeń
       spr(SPR.santa, 24, 46 - bob(t, 2)); label("Mikołaj", 30, 44);
+      dog(t, 9, 54); label("Snikers", 15, 52);
       rect(42, 20, 46, 3, "#e0c48f"); rect(44, 23, 42, 31, "#fff3d6"); rect(42, 54, 46, 3, "#e0c48f");
       txt("Lista życzeń", 44 * U + 10, 23 * U + 20, "#6b4226", 15);
-      ["Wspomnienia", "Hiszpania", "Palma de Mallorca"].forEach((item, i) => {
+      ["Wspomnienia", "Cała rodzina", "Szczypta magii"].forEach((item, i) => {
         if (lt > 1 + i) { txt("✓", 44 * U + 10, 23 * U + 46 + i * 24, "#1e8a5a", 15); txt(item, 44 * U + 28, 23 * U + 46 + i * 24, "#1f2a26", 13); }
       });
-    } else if (phase === 1) {                    // Elf Franek rezerwuje loty
+    } else if (phase === 1) {                    // Elf Kuba i elfka Ewa majstrują przy prezencie
       rect(40, 48, 44, 3, "#8d5a35"); rect(42, 51, 2, 11, "#8d5a35"); rect(80, 51, 2, 11, "#8d5a35");
-      rect(49, 31, 28, 17, "#bdbdbd"); rect(50, 32, 26, 15, "#0f2a4a"); rect(47, 47, 32, 1, "#9e9e9e");
-      txt("WRO ✈ PMI", 50 * U + 10, 32 * U + 22, "#fff", 14);
-      if (lt > 2.6) txt("✓ Gotowe!", 50 * U + 14, 32 * U + 46, "#7CFC9A", 14);
-      else if (Math.floor(t * 3) % 2) txt("Szukam…", 50 * U + 14, 32 * U + 46, "#4fc3f7", 13);
-      spr(SPR.elf, 28, 48 - bob(t, 6), FRANEK); label("Elf Franek", 33, 46);
-      if (lt > 1.2 && lt < 4.6) spr(SPR.plane, -10 + (lt - 1.2) / 3.4 * 140, 12 + Math.sin(lt * 5));
-    } else if (phase === 2) {                    // Elfy pakują walizkę
-      rect(48, 41, 26, 11, "#3f7fbf"); rect(50, 43, 22, 7, "#2a5d93"); rect(58, 39, 6, 2, "#1b1b1b");
-      rect(48, 52, 26, 10, "#2f6aa8"); rect(50, 52, 22, 2, "#1d4470");
-      spr(SPR.elf, 22, 48 - bob(t + .25, 3), JEDREK); label("Elf Jędrek", 27, 46);
-      spr(SPR.elf, 89, 48 - bob(t, 3), FRANEK, true); label("Elf Franek", 94, 46);
-      ["glasses", "ball", "towel", "cream"].forEach((k, i) => {
+      rect(52, 36, 20, 12, "#d62d2d");                            // pudełko rośnie z każdą sekundą
+      if (lt > 1.4) rect(61, 36, 2, 12, "#f2c230");
+      if (lt > 2.4) rect(52, 41, 20, 2, "#f2c230");
+      if (lt > 3.4) { rect(58, 33, 3, 3, "#f2c230"); rect(63, 33, 3, 3, "#f2c230"); }
+      for (let i = 0; i < 6; i++) if ((Math.floor(t * 8) + i) % 3 === 0) rect(48 + (i * 9) % 30, 24 + (i * 7) % 12, 1, 1, "#f2c230");
+      const hit = bob(t, 6);                                      // młotek Kuby
+      rect(39, 41 - hit * 3, 1, 5, "#6b4226"); rect(38, 40 - hit * 3, 3, 2, "#9e9e9e");
+      spr(SPR.elf, 28, 48 - bob(t, 6), KUBA); label("Elf Kuba", 33, 46);
+      spr(SPR.elf, 86, 48 - bob(t + .3, 4), EWA, true); label("Elfka Ewa", 91, 46);
+    } else if (phase === 2) {                    // Elfy pakują niespodzianki do pudła
+      rect(48, 46, 26, 16, "#b5835a"); rect(50, 46, 22, 2, "#7a5233");
+      rect(44, 44, 6, 2, "#c99a6e"); rect(72, 44, 6, 2, "#c99a6e");
+      spr(SPR.elf, 22, 48 - bob(t + .25, 3), GIENIA); label("Elfka Gienia", 27, 46);
+      spr(SPR.elf, 89, 48 - bob(t, 3), MATI, true); label("Elf Mati", 94, 46);
+      ["heart", "star", "candy", "bauble"].forEach((k, i) => {
         const p = (lt - 0.4 - i * 1.1) / 0.9;
         if (p < 0 || p > 1) return;
-        const [fx, fy] = i % 2 ? [88, 50] : [30, 50], tx = 58, ty = 50;
+        const [fx, fy] = i % 2 ? [88, 50] : [30, 50], tx = 59, ty = 44;
         spr(SPR[k], fx + (tx - fx) * p, fy + (ty - fy) * p - Math.sin(Math.PI * p) * 22);
       });
     } else {                                     // Mikołaj zabiera prezent saniami
       if (lt < 2) {
         spr(SPR.santa, 22, 46 - bob(t, 2)); label("Mikołaj", 28, 44);
         gift(52, 48);
+        dog(t, 80, 54, true); label("Snikers", 86, 52);
         for (let i = 0; i < 6; i++) if ((Math.floor(t * 8) + i) % 3 === 0) rect(48 + (i * 7) % 28, 40 + (i * 5) % 22, 1, 1, "#f2c230");
       } else if (lt < 5) {
         const x = -45 + (lt - 2) / 3 * 175, y = 16 + Math.sin(lt * 6) * 1.5;
@@ -454,6 +378,7 @@ p + p { margin-top: 10px; }
         rect(x, y + 4, 20, 4, "#d62d2d"); rect(x, y + 4, 20, 1, "#f2c230");
         rect(x + 3, y + 8, 1, 1, "#f2c230"); rect(x + 15, y + 8, 1, 1, "#f2c230"); rect(x + 1, y + 9, 21, 1, "#f2c230");
         label("Mikołaj", x + 14, y - 10);
+        dog(t, x - 15, y + 1 + bob(t, 5));                // Snikers leci za saniami
       }
     }
   }
@@ -461,6 +386,7 @@ p + p { margin-top: 10px; }
   function renderCreate() {
     cancelAnimationFrame(animRaf);
     $("#create-start").hidden = false; $("#create-anim").hidden = true; $("#claim-btn").hidden = true;
+    $("#create-feedback").textContent = ""; $("#create-feedback").className = "feedback";
   }
   async function playWorkshop() {
     $("#create-start").hidden = true; $("#create-anim").hidden = false;
@@ -471,6 +397,7 @@ p + p { margin-top: 10px; }
       if (t >= ANIM_LEN) {
         background(t);
         gift(50, 48); label("Twój prezent", 60, 44);
+        dog(t, 76, 54, true);
         cap.textContent = "Gotowe! Prezent czeka na Ciebie 🎁"; bar.style.width = "100%";
         $("#claim-btn").hidden = false; burst(60); buzz([60, 40, 60]);
         return;
@@ -483,14 +410,16 @@ p + p { margin-top: 10px; }
     animRaf = requestAnimationFrame(frame);
   }
   $("#create-btn").addEventListener("click", playWorkshop);
+  const noLines = ["Na pewno? Dzieciątko już szykuje papier do pakowania 🥺", "Hmm… spróbuj jeszcze raz 😉", "Tego przycisku chyba nie chcesz nacisnąć 🙈"];
+  let noCount = 0;
+  $("#create-no").addEventListener("click", (e) => {
+    const b = e.currentTarget, fb = $("#create-feedback");
+    b.classList.remove("wrong"); void b.offsetWidth; b.classList.add("wrong");
+    fb.textContent = noLines[noCount++ % noLines.length]; fb.className = "feedback bad";
+    buzz(120);
+  });
 
-  // ---------- FINAŁ ----------
-  function renderFinal() {
-    renderTicket($("#final-ticket"), CONFIG.quiz.length, -1);
-    setTimeout(() => burst(260), 300);
-  }
-
-  // ---------- PRAWDZIWY BILET ----------
+  // ---------- FINAŁ: wysłannik z kopertą ----------
   function showReal() {
     const R = CONFIG.prawdziwyBilet;
     $("#printing").hidden = true; $("#real-done").hidden = false;

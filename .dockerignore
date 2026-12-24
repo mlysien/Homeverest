@@ -6,3 +6,5 @@ node_modules/
 
 # Ignore build output
 dist/
+# prywatne dane lotu (prezent świąteczny)
+public/christmas/dane-lotu.js
