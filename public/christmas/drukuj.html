@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Do wydruku</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root {
+    --navy: #0b1f3a; --blue: #0f6cbd; --cyan: #2bb3e6; --ink: #1b2430; --muted: #5b6675; --line: #e3e8ef;
+    --red: #c0392b; --gold: #e9b949;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Inter", "Segoe UI", system-ui, sans-serif; color: var(--ink); background: #eef1f5; padding: 16px; }
+
+  /* Panel narzędzi (niewidoczny na wydruku) */
+  .tools { max-width: 794px; margin: 0 auto 20px; background: #fff; padding: 16px; border-radius: 12px; }
+  .tools label { font-weight: 700; font-size: 14px; display: block; margin-bottom: 6px; }
+  .tools input { width: 100%; font: 500 15px "Inter"; padding: 10px; border: 2px solid #ddd; border-radius: 8px; }
+  .tools p { font-size: 13px; color: #666; margin-top: 8px; }
+  .tools button { margin-top: 12px; font: 700 15px "Inter"; background: var(--blue); color: #fff; border: 0; border-radius: 6px; padding: 10px 22px; cursor: pointer; }
+
+  /* Ulotka A4 */
+  .flyer { width: 794px; min-height: 1123px; margin: 0 auto 24px; background: #fff; display: flex; flex-direction: column; box-shadow: 0 6px 30px rgba(11,31,58,.12); }
+  .hero { background: linear-gradient(135deg, var(--navy) 0%, #12345f 60%, var(--blue) 100%); color: #fff; padding: 40px 56px 48px; position: relative; overflow: hidden; }
+  .hero::after { content: ""; position: absolute; right: -120px; top: -120px; width: 420px; height: 420px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(43,179,230,.35), transparent 65%); }
+  .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 52px; position: relative; z-index: 1; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-mark { width: 40px; height: 40px; border-radius: 10px; background: linear-gradient(135deg, var(--cyan), var(--blue)); display: grid; place-items: center; font-weight: 800; font-size: 18px; }
+  .brand-name { font-weight: 800; font-size: 18px; letter-spacing: -.01em; line-height: 1.1; }
+  .brand-name small { display: block; font-weight: 500; font-size: 11px; opacity: .75; letter-spacing: .08em; text-transform: uppercase; }
+  .partner { display: flex; align-items: center; gap: 10px; background: #fff; color: #5e5e5e; border-radius: 6px; padding: 8px 14px; font: 600 15px "Segoe UI", "Inter", sans-serif; }
+  .partner .lbl { font-size: 10px; color: #8a8a8a; text-transform: uppercase; letter-spacing: .08em; margin-right: 4px; border-right: 1px solid #ddd; padding-right: 10px; }
+  .ms-logo { display: grid; grid-template-columns: 10px 10px; gap: 2px; }
+  .ms-logo i { width: 10px; height: 10px; display: block; }
+  .ms-logo i:nth-child(1) { background: #f25022; } .ms-logo i:nth-child(2) { background: #7fba00; }
+  .ms-logo i:nth-child(3) { background: #00a4ef; } .ms-logo i:nth-child(4) { background: #ffb900; }
+
+  .eyebrow { position: relative; z-index: 1; display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--cyan); margin-bottom: 14px; }
+  .hero h1 { position: relative; z-index: 1; font-size: 46px; line-height: 1.08; font-weight: 800; letter-spacing: -.02em; max-width: 560px; }
+  .hero h1 span { color: var(--cyan); }
+  .hero .lead { position: relative; z-index: 1; font-size: 17px; line-height: 1.55; max-width: 540px; margin-top: 18px; opacity: .9; }
+
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--line); }
+  .stat { padding: 24px 28px; text-align: center; border-right: 1px solid var(--line); }
+  .stat:last-child { border-right: 0; }
+  .stat b { display: block; font-size: 32px; font-weight: 800; color: var(--blue); letter-spacing: -.02em; }
+  .stat span { font-size: 13px; color: var(--muted); }
+
+  .body { padding: 36px 56px 24px; flex: 1; }
+  .body h2 { font-size: 22px; font-weight: 800; color: var(--navy); margin-bottom: 18px; letter-spacing: -.01em; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .item { border: 1px solid var(--line); border-radius: 10px; padding: 18px; border-top: 3px solid var(--blue); }
+  .item .num { font-size: 12px; font-weight: 700; color: var(--blue); letter-spacing: .1em; }
+  .item h3 { font-size: 16px; font-weight: 700; margin: 6px 0; color: var(--navy); }
+  .item p { font-size: 13px; line-height: 1.5; color: var(--muted); }
+
+  .cta { margin: 28px 56px 0; background: #f5f8fc; border: 1px solid var(--line); border-radius: 12px; padding: 24px 28px; display: flex; gap: 28px; align-items: center; }
+  .cta h2 { font-size: 20px; font-weight: 800; color: var(--navy); margin-bottom: 8px; }
+  .cta p { font-size: 14px; line-height: 1.5; color: var(--muted); }
+  .cta ul { list-style: none; margin-top: 12px; }
+  .cta li { font-size: 13px; color: var(--ink); padding-left: 22px; position: relative; margin: 5px 0; }
+  .cta li::before { content: "✓"; position: absolute; left: 0; color: var(--blue); font-weight: 800; }
+  #qr { flex: none; background: #fff; padding: 10px; border-radius: 8px; border: 1px solid var(--line); text-align: center; }
+  #qr img, #qr canvas { width: 160px !important; height: 160px !important; display: block; }
+  #qr::after { content: "Zeskanuj telefonem"; display: block; font-size: 11px; font-weight: 600; color: var(--muted); margin-top: 6px; }
+
+  .foot { margin-top: 28px; padding: 18px 56px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
+
+  @media print {
+    @page { size: A4; margin: 0; }
+    body { background: #fff; padding: 0; }
+    .tools { display: none; }
+    .flyer { box-shadow: none; margin: 0; width: 210mm; min-height: 297mm; break-after: page; }
+    .hero, .stat b, .item, .ms-logo i, .brand-mark { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+  <div class="tools">
+    <label for="url">Adres strony z grą (po wrzuceniu do internetu)</label>
+    <input id="url" type="url" placeholder="https://…">
+    <p>Kod QR zaktualizuje się automatycznie. Strona 1: „służbowa” ulotka z kodem QR.</p>
+    <button onclick="print()">Drukuj</button>
+  </div>
+
+  <article class="flyer">
+    <header class="hero">
+      <div class="topbar">
+        <div class="brand">
+          <div class="brand-mark">AF</div>
+          <div class="brand-name">Analyst Forward<small>Akademia kompetencji AI</small></div>
+        </div>
+        <div class="partner">
+          <span class="lbl">Partner</span>
+          <span class="ms-logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          Microsoft
+        </div>
+      </div>
+      <div class="eyebrow">Program rozwojowy 2027</div>
+      <h1>AI w pracy <span>analityka biznesowego</span></h1>
+      <p class="lead">Od warsztatów z interesariuszami po gotową dokumentację: zobacz, jak wykorzystać Copilota i narzędzia AI, aby szybciej dostarczać wymagania lepszej jakości.</p>
+    </header>
+
+    <section class="stats">
+      <div class="stat"><b>−40%</b><span>czasu na dokumentację</span></div>
+      <div class="stat"><b>3×</b><span>szybsze notatki ze spotkań</span></div>
+      <div class="stat"><b>12</b><span>gotowych scenariuszy pracy</span></div>
+    </section>
+
+    <section class="body">
+      <h2>Czego się nauczysz</h2>
+      <div class="grid">
+        <div class="item">
+          <div class="num">01</div>
+          <h3>Zbieranie wymagań</h3>
+          <p>Automatyczne podsumowania warsztatów w Teams, wyłapywanie sprzeczności i otwartych pytań do interesariuszy.</p>
+        </div>
+        <div class="item">
+          <div class="num">02</div>
+          <h3>User stories i kryteria akceptacji</h3>
+          <p>Generowanie historyjek w formacie INVEST oraz scenariuszy Gherkin na podstawie notatek i dokumentów.</p>
+        </div>
+        <div class="item">
+          <div class="num">03</div>
+          <h3>Analiza danych</h3>
+          <p>Pytania do danych językiem naturalnym w Excelu i Power BI: trendy, anomalie i wnioski bez pisania formuł.</p>
+        </div>
+        <div class="item">
+          <div class="num">04</div>
+          <h3>Modelowanie procesów</h3>
+          <p>Szkice procesów BPMN, mapy AS-IS / TO-BE i analiza luk przygotowane w kilka minut zamiast godzin.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta">
+      <div>
+        <h2>Sprawdź swój poziom w 5 minut</h2>
+        <p>Rozwiąż krótki test kompetencji i odbierz spersonalizowaną ścieżkę rozwoju.</p>
+        <ul>
+          <li>Bezpłatny test online</li>
+          <li>Raport z rekomendacjami</li>
+          <li>Materiały do wykorzystania od razu w projekcie</li>
+        </ul>
+      </div>
+      <div id="qr"></div>
+    </section>
+
+    <footer class="foot">
+      <span>Analyst Forward · Akademia kompetencji AI</span>
+      <span>Warszawa · Edycja zimowa 2026/2027</span>
+    </footer>
+  </article>
+
+<script>
+  const input = document.getElementById("url");
+  input.value = "https://homeverest.pl/christmas/";
+  // QR zawsze otwiera grę od początku (?reset)
+  function withReset(url) {
+    if (!url) return " ";
+    try { const u = new URL(url); u.searchParams.set("reset", ""); return u.href.replace("reset=", "reset"); }
+    catch { return url + (url.includes("?") ? "&" : "?") + "reset"; }
+  }
+  function draw() {
+    localStorage.setItem("xmas-url", input.value);
+    document.getElementById("qr").innerHTML = "";
+    new QRCode("qr", { text: withReset(input.value), width: 400, height: 400, colorDark: "#0b1f3a", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M });
+  }
+  input.addEventListener("input", draw);
+  draw();
+</script>
+</body>
+</html>
